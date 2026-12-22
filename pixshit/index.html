@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniStüdyo - Ücretsiz Online AI, Medya ve Dosya Araçları</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+        
+        /* ÜST MENÜ */
+        nav {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .nav-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        nav a.logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: #2563eb;
+            text-decoration: none;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .lang-switch {
+            display: flex;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .lang-btn {
+            padding: 6px 12px;
+            border: none;
+            background: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #475569;
+        }
+        .lang-btn.active {
+            background: #2563eb;
+            color: #ffffff;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #475569;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.15s;
+        }
+        .nav-links a:hover {
+            color: #2563eb;
+            background: #eff6ff;
+        }
+
+        /* HERO VE ARAMA */
+        .hero {
+            text-align: center;
+            padding: 44px 20px 24px;
+            max-width: 760px;
+            margin: auto;
+        }
+        .badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #2563eb;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .hero h1 { font-size: 34px; margin: 0 0 10px 0; }
+        .hero p { color: #64748b; font-size: 16px; margin: 0 0 22px 0; line-height: 1.5; }
+        
+        .search-box {
+            max-width: 460px;
+            margin: 0 auto 10px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 13px 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        /* KATEGORİ FİLTRELERİ */
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 14px auto 30px;
+            padding: 0 20px;
+        }
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        /* ARAÇ KARTLARI */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 20px;
+            max-width: 1140px;
+            margin: 0 auto 64px;
+            padding: 0 24px;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 24px;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+            border-color: #2563eb;
+        }
+        .card-cat {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+        .card h3 { margin: 0 0 8px 0; color: #0f172a; font-size: 18px; }
+        .card:hover h3 { color: #2563eb; }
+        .card p { color: #64748b; font-size: 13.5px; line-height: 1.5; margin: 0 0 18px 0; }
+        .card span.cta { font-size: 13px; font-weight: 700; color: #2563eb; }
+        .ai-card { border-color: #bfdbfe; background: linear-gradient(to bottom right, #ffffff, #eff6ff); }
+        .ai-card .card-cat { color: #2563eb; }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: #94a3b8;
+            font-size: 13px;
+            border-top: 1px solid #e2e8f0;
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-top">
+        <a href="index.html" class="logo">OmniStüdyo</a>
+        <div class="nav-right">
+            <div class="lang-switch">
+                <button class="lang-btn active" onclick="dilDegistir('tr', this)">TR</button>
+                <button class="lang-btn" onclick="dilDegistir('en', this)">EN</button>
+            </div>
+        </div>
+    </div>
+    <div class="nav-links" id="navLinks">
+        <a href="arka-plan-silici.html" data-tr="AI Arka Plan Sil" data-en="AI Background Remover">AI Arka Plan Sil</a>
+        <a href="ai-transkript.html" data-tr="AI Transkript" data-en="AI Transcribe">AI Transkript</a>
+        <a href="ses-ayiklayici.html" data-tr="Videodan Ses Çıkar" data-en="Video to Audio">Videodan Ses Çıkar</a>
+        <a href="pdf-olusturucu.html" data-tr="PDF Oluşturucu" data-en="PDF Creator">PDF Oluşturucu</a>
+        <a href="qr-kod.html" data-tr="QR Kod Üretici" data-en="QR Generator">QR Kod Üretici</a>
+        <a href="gorsel-sikistirici.html" data-tr="Görsel Sıkıştır" data-en="Image Compressor">Görsel Sıkıştır</a>
+        <a href="gorsel-boyutlandir.html" data-tr="Görsel Boyutlandır" data-en="Image Resizer">Görsel Boyutlandır</a>
+        <a href="renk-bulucu.html" data-tr="Renk Kodu Bul" data-en="Color Picker">Renk Kodu Bul</a>
+        <a href="kelime-sayaci.html" data-tr="Kelime Sayacı" data-en="Word Counter">Kelime Sayacı</a>
+        <a href="metin-donusturucu.html" data-tr="Metin Düzenle" data-en="Text Formatter">Metin Düzenle</a>
+        <a href="metinden-sese.html" data-tr="Metinden Sese" data-en="Text to Speech">Metinden Sese</a>
+        <a href="sifre-uretici.html" data-tr="Şifre Üretici" data-en="Password Generator">Şifre Üretici</a>
+        <a href="pomodoro.html" data-tr="Pomodoro Sayaç" data-en="Pomodoro Timer">Pomodoro Sayaç</a>
+        <a href="json-duzenleyici.html" data-tr="JSON Düzenleyici" data-en="JSON Formatter">JSON Düzenleyici</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <span class="badge" id="heroBadge">%100 Tarayıcı İçi • Ücretsiz ve Gizli</span>
+    <h1 id="heroTitle">Hepsi Bir Arada Dijital Araç Kutusu</h1>
+    <p id="heroDesc">Dosyaların hiçbir sunucuya gönderilmeden doğrudan kendi cihazında işlenir. Kategori seç veya tüm 14 aracı keşfet.</p>
+
+    <div class="search-box">
+        <input type="text" id="aramaInput" placeholder="Araç ara... (Örn: PDF, QR, Arka plan, Şifre)" oninput="aracAra()">
+    </div>
+</div>
+
+<div class="filter-bar">
+    <button class="filter-btn active" onclick="kategoriFiltrele('all', this)" data-tr="Tümü (14)" data-en="All (14)">Tümü (14)</button>
+    <button class="filter-btn" onclick="kategoriFiltrele('ai', this)" data-tr="Yapay Zeka (2)" data-en="AI Tools (2)">Yapay Zeka (2)</button>
+    <button class="filter-btn" onclick="kategoriFiltrele('gorsel', this)" data-tr="Görsel Araçları (3)" data-en="Image Tools (3)">Görsel Araçları (3)</button>
+    <button class="filter-btn" onclick="kategoriFiltrele('medya', this)" data-tr="Medya & PDF (3)" data-en="Media & PDF (3)">Medya & PDF (3)</button>
+    <button class="filter-btn" onclick="kategoriFiltrele('metin', this)" data-tr="Metin & Üretkenlik (6)" data-en="Text & Productivity (6)">Metin & Üretkenlik (6)</button>
+</div>
+
+<div class="grid" id="aracGrid">
+    <a href="arka-plan-silici.html" class="card ai-card" data-cat="ai">
+        <div>
+            <span class="card-cat" data-tr="Yapay Zeka" data-en="AI Tool">Yapay Zeka</span>
+            <h3 data-tr="AI Arka Plan Silici" data-en="AI Background Remover">AI Arka Plan Silici</h3>
+            <p data-tr="Fotoğrafların arka planını yapay zeka ile saniyeler içinde temizleyip şeffaf PNG olarak indirin." data-en="Remove image backgrounds automatically in your browser and download transparent PNGs.">Fotoğrafların arka planını yapay zeka ile saniyeler içinde temizleyip şeffaf PNG olarak indirin.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="ai-transkript.html" class="card ai-card" data-cat="ai">
+        <div>
+            <span class="card-cat" data-tr="Yapay Zeka" data-en="AI Tool">Yapay Zeka</span>
+            <h3 data-tr="AI Video & Ses Transkript" data-en="AI Video & Audio Transcribe">AI Video & Ses Transkript</h3>
+            <p data-tr="Tarayıcı içi konuşma tanıma modeliyle videoları ve ses kayıtlarını otomatik metne dökün." data-en="Convert speech in videos and audio files into text using an in-browser AI model.">Tarayıcı içi konuşma tanıma modeliyle videoları ve ses kayıtlarını otomatik metne dökün.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="ses-ayiklayici.html" class="card" data-cat="medya">
+        <div>
+            <span class="card-cat" data-tr="Medya & PDF" data-en="Media & PDF">Medya & PDF</span>
+            <h3 data-tr="Videodan Ses Çıkarıcı" data-en="Video to Audio Extractor">Videodan Ses Çıkarıcı</h3>
+            <p data-tr="MP4 veya WEBM videolarının ses kanalını tarayıcınızda ayıklayıp WAV olarak kaydedin." data-en="Extract audio tracks from MP4 or WEBM videos directly in your browser as WAV.">MP4 veya WEBM videolarının ses kanalını tarayıcınızda ayıklayıp WAV olarak kaydedin.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="pdf-olusturucu.html" class="card" data-cat="medya">
+        <div>
+            <span class="card-cat" data-tr="Medya & PDF" data-en="Media & PDF">Medya & PDF</span>
+            <h3 data-tr="PDF Oluşturucu" data-en="Text to PDF Creator">PDF Oluşturucu</h3>
+            <p data-tr="Notlarınızı ve metinlerinizi başlıklandırıp tek tıkla indirilebilir PDF belgesine çevirin." data-en="Turn your notes and text into a downloadable PDF document in one click.">Notlarınızı ve metinlerinizi başlıklandırıp tek tıkla indirilebilir PDF belgesine çevirin.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="qr-kod.html" class="card" data-cat="medya">
+        <div>
+            <span class="card-cat" data-tr="Medya & PDF" data-en="Media & PDF">Medya & PDF</span>
+            <h3 data-tr="QR Kod Üretici" data-en="QR Code Generator">QR Kod Üretici</h3>
+            <p data-tr="Web siteleri, bağlantılar veya metinler için anında yüksek çözünürlüklü QR kodları oluşturun." data-en="Generate high-resolution QR codes for links or text and download as PNG.">Web siteleri, bağlantılar veya metinler için anında yüksek çözünürlüklü QR kodları oluşturun.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="gorsel-sikistirici.html" class="card" data-cat="gorsel">
+        <div>
+            <span class="card-cat" data-tr="Görsel Araçları" data-en="Image Tools">Görsel Araçları</span>
+            <h3 data-tr="Görsel Sıkıştırıcı" data-en="Image Compressor">Görsel Sıkıştırıcı</h3>
+            <p data-tr="Görüntü kalitesini koruyarak yüksek boyutlu fotoğrafları kilobayt seviyesine düşürün." data-en="Reduce image file sizes to kilobytes while preserving visual quality.">Görüntü kalitesini koruyarak yüksek boyutlu fotoğrafları kilobayt seviyesine düşürün.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="gorsel-boyutlandir.html" class="card" data-cat="gorsel">
+        <div>
+            <span class="card-cat" data-tr="Görsel Araçları" data-en="Image Tools">Görsel Araçları</span>
+            <h3 data-tr="Görsel Boyutlandırıcı" data-en="Image Resizer">Görsel Boyutlandırıcı</h3>
+            <p data-tr="Fotoğraflarınızı istediğiniz genişlik ve yükseklik (piksel) değerlerine göre yeniden ölçülendirin." data-en="Resize photos to exact pixel dimensions with aspect ratio lock.">Fotoğraflarınızı istediğiniz genişlik ve yükseklik (piksel) değerlerine göre yeniden ölçülendirin.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="renk-bulucu.html" class="card" data-cat="gorsel">
+        <div>
+            <span class="card-cat" data-tr="Görsel Araçları" data-en="Image Tools">Görsel Araçları</span>
+            <h3 data-tr="Görselden Renk Bulucu" data-en="Image Color Picker">Görselden Renk Bulucu</h3>
+            <p data-tr="Yüklediğiniz fotoğraftaki herhangi bir noktaya tıklayarak HEX ve RGB renk kodlarını alın." data-en="Click any pixel on an uploaded photo to copy its HEX and RGB color codes.">Yüklediğiniz fotoğraftaki herhangi bir noktaya tıklayarak HEX ve RGB renk kodlarını alın.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="kelime-sayaci.html" class="card" data-cat="metin">
+        <div>
+            <span class="card-cat" data-tr="Metin & Üretkenlik" data-en="Text & Productivity">Metin & Üretkenlik</span>
+            <h3 data-tr="Kelime & Karakter Sayacı" data-en="Word & Character Counter">Kelime & Karakter Sayacı</h3>
+            <p data-tr="Metninizdeki kelime, karakter, cümle sayısını ve tahmini okuma süresini anında hesaplayın." data-en="Count words, characters, sentences, and estimated reading time instantly.">Metninizdeki kelime, karakter, cümle sayısını ve tahmini okuma süresini anında hesaplayın.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="metin-donusturucu.html" class="card" data-cat="metin">
+        <div>
+            <span class="card-cat" data-tr="Metin & Üretkenlik" data-en="Text & Productivity">Metin & Üretkenlik</span>
+            <h3 data-tr="Metin Düzenleyici" data-en="Text Case Converter">Metin Düzenleyici</h3>
+            <p data-tr="Metinleri BÜYÜK/küçük harfe çevirin, fazla boşlukları temizleyin ve satırları düzenleyin." data-en="Convert text between UPPERCASE, lowercase, Title Case, and remove extra spaces.">Metinleri BÜYÜK/küçük harfe çevirin, fazla boşlukları temizleyin ve satırları düzenleyin.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="metinden-sese.html" class="card" data-cat="metin">
+        <div>
+            <span class="card-cat" data-tr="Metin & Üretkenlik" data-en="Text & Productivity">Metin & Üretkenlik</span>
+            <h3 data-tr="Metinden Sese (Sesli Okuma)" data-en="Text to Speech Reader">Metinden Sese (Sesli Okuma)</h3>
+            <p data-tr="Yazdığınız uzun metinleri veya ders notlarını tarayıcınızın ses motoruyla sesli dinleyin." data-en="Listen to your notes or articles read aloud using your browser voice engine.">Yazdığınız uzun metinleri veya ders notlarını tarayıcınızın ses motoruyla sesli dinleyin.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="sifre-uretici.html" class="card" data-cat="metin">
+        <div>
+            <span class="card-cat" data-tr="Metin & Üretkenlik" data-en="Text & Productivity">Metin & Üretkenlik</span>
+            <h3 data-tr="Güçlü Şifre Üretici" data-en="Strong Password Generator">Güçlü Şifre Üretici</h3>
+            <p data-tr="Hesaplarınız için tahmin edilmesi imkansız, güvenli ve özelleştirilebilir parolalar oluşturun." data-en="Generate secure, customizable random passwords locally in your browser.">Hesaplarınız için tahmin edilmesi imkansız, güvenli ve özelleştirilebilir parolalar oluşturun.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="pomodoro.html" class="card" data-cat="metin">
+        <div>
+            <span class="card-cat" data-tr="Metin & Üretkenlik" data-en="Text & Productivity">Metin & Üretkenlik</span>
+            <h3 data-tr="Pomodoro Odak Sayacı" data-en="Pomodoro Focus Timer">Pomodoro Odak Sayacı</h3>
+            <p data-tr="25 dakikalık çalışma ve 5 dakikalık mola döngüleriyle ders ve iş verimliliğinizi artırın." data-en="Boost focus with 25-minute work intervals and 5-minute break cycles.">25 dakikalık çalışma ve 5 dakikalık mola döngüleriyle ders ve iş verimliliğinizi artırın.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+
+    <a href="json-duzenleyici.html" class="card" data-cat="metin">
+        <div>
+            <span class="card-cat" data-tr="Metin & Üretkenlik" data-en="Text & Productivity">Metin & Üretkenlik</span>
+            <h3 data-tr="JSON & Veri Düzenleyici" data-en="JSON Formatter & Validator">JSON & Veri Düzenleyici</h3>
+            <p data-tr="Karmaşık veri yapılarını okunaklı hale getirin, doğrulayın ve hataları anında tespit edin." data-en="Format, minify, and validate JSON data structures instantly.">Karmaşık veri yapılarını okunaklı hale getirin, doğrulayın ve hataları anında tespit edin.</p>
+        </div>
+        <span class="cta" data-tr="Aracı Aç →" data-en="Open Tool →">Aracı Aç →</span>
+    </a>
+</div>
+
+<footer id="footerText">
+    OmniStüdyo • 14 Ücretsiz Araç • Tüm işlemler yerel olarak tarayıcınızda gerçekleştirilir.
+</footer>
+
+<script>
+    const ceviriMetinleri = {
+        tr: {
+            badge: "%100 Tarayıcı İçi • Ücretsiz ve Gizli",
+            title: "Hepsi Bir Arada Dijital Araç Kutusu",
+            desc: "Dosyaların hiçbir sunucuya gönderilmeden doğrudan kendi cihazında işlenir. Kategori seç veya tüm 14 aracı keşfet.",
+            searchPlaceholder: "Araç ara... (Örn: PDF, QR, Arka plan, Şifre)",
+            footer: "OmniStüdyo • 14 Ücretsiz Araç • Tüm işlemler yerel olarak tarayıcınızda gerçekleştirilir."
+        },
+        en: {
+            badge: "100% Client-Side • Free & Private",
+            title: "All-in-One Digital Toolbox",
+            desc: "Your files are processed directly on your device without uploading to any server. Choose a category or explore all 14 tools.",
+            searchPlaceholder: "Search tools... (e.g. PDF, QR, Background, Password)",
+            footer: "OmniStudio • 14 Free Tools • All processing runs locally in your browser."
+        }
+    };
+
+    function dilDegistir(dil, btn) {
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        document.getElementById('heroBadge').innerText = ceviriMetinleri[dil].badge;
+        document.getElementById('heroTitle').innerText = ceviriMetinleri[dil].title;
+        document.getElementById('heroDesc').innerText = ceviriMetinleri[dil].desc;
+        document.getElementById('aramaInput').placeholder = ceviriMetinleri[dil].searchPlaceholder;
+        document.getElementById('footerText').innerText = ceviriMetinleri[dil].footer;
+
+        document.querySelectorAll('[data-tr]').forEach(el => {
+            el.innerText = el.getAttribute(`data-${dil}`);
+        });
+    }
+
+    function kategoriFiltrele(kategori, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('aramaInput').value = "";
+
+        document.querySelectorAll('#aracGrid .card').forEach(kart => {
+            kart.style.display = (kategori === 'all' || kart.getAttribute('data-cat') === kategori) ? 'flex' : 'none';
+        });
+    }
+
+    function aracAra() {
+        const sorgu = document.getElementById('aramaInput').value.toLowerCase();
+        document.querySelectorAll('#aracGrid .card').forEach(kart => {
+            const icerik = kart.innerText.toLowerCase();
+            kart.style.display = icerik.includes(sorgu) ? 'flex' : 'none';
+        });
+    }
+</script>
+
+</body>
+</html>

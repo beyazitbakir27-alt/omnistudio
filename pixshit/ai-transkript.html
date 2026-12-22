@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Transkript (Ses/Video Metne Çevirme) - OmniStüdyo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+        nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+        .nav-top { display: flex; justify-content: space-between; align-items: center; }
+        nav a.logo { font-size: 23px; font-weight: 800; color: #2563eb; text-decoration: none; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+        .nav-links a { text-decoration: none; color: #475569; font-weight: 600; font-size: 13px; padding: 4px 8px; border-radius: 6px; }
+        .nav-links a:hover, .nav-links a.active { color: #2563eb; background: #eff6ff; }
+
+        .container { max-width: 650px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.04); }
+        h1 { margin-top: 0; font-size: 24px; }
+        p.desc { color: #64748b; font-size: 14px; margin-bottom: 24px; }
+        .drop-zone { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 28px 20px; text-align: center; background: #f8fafc; margin-bottom: 20px; }
+        button { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        button:disabled { background: #94a3b8; cursor: not-allowed; }
+        .status { font-size: 13px; color: #2563eb; font-weight: 500; text-align: center; margin-bottom: 14px; min-height: 20px; }
+        textarea { width: 100%; height: 180px; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 14px; box-sizing: border-box; margin-top: 16px; resize: vertical; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-top">
+        <a href="index.html" class="logo">OmniStüdyo</a>
+    </div>
+    <div class="nav-links">
+        <a href="arka-plan-silici.html">AI Arka Plan Sil</a>
+        <a href="ai-transkript.html" class="active">AI Transkript</a>
+        <a href="ses-ayiklayici.html">Videodan Ses Çıkar</a>
+        <a href="pdf-olusturucu.html">PDF Oluşturucu</a>
+        <a href="qr-kod.html">QR Kod Üretici</a>
+        <a href="gorsel-sikistirici.html">Görsel Sıkıştır</a>
+        <a href="gorsel-boyutlandir.html">Görsel Boyutlandır</a>
+        <a href="renk-bulucu.html">Renk Kodu Bul</a>
+        <a href="kelime-sayaci.html">Kelime Sayacı</a>
+        <a href="metin-donusturucu.html">Metin Düzenle</a>
+        <a href="metinden-sese.html">Metinden Sese</a>
+        <a href="sifre-uretici.html">Şifre Üretici</a>
+        <a href="pomodoro.html">Pomodoro Sayaç</a>
+        <a href="json-duzenleyici.html">JSON Düzenleyici</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>AI Video & Ses Transkript</h1>
+    <p class="desc">Konuşmaları doğrudan tarayıcınızda çalışan açık kaynak yapay zeka modeliyle metne dönüştürün.</p>
+
+    <div class="drop-zone">
+        <strong>Ses veya Video Dosyası Seçin</strong>
+        <p style="font-size: 13px; color: #64748b; margin-top: 6px;">MP3, WAV veya MP4 dosyaları desteklenir</p>
+        <input type="file" id="medyaInput" accept="audio/*,video/*">
+    </div>
+
+    <div id="aiDurum" class="status">Sistem hazır.</div>
+    <button id="baslatBtn" onclick="transkriptBaslat()">Yapay Zeka ile Metne Dök</button>
+
+    <textarea id="sonucMetin" placeholder="Çıkarılan konuşma metni burada görünecek..."></textarea>
+</div>
+
+<script type="module">
+    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+    env.allowLocalModels = false;
+    window.loadWhisper = async (progressCallback) => {
+        return await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', {
+            progress_callback: progressCallback
+        });
+    };
+</script>
+
+<script>
+    let model = null;
+
+    async function transkriptBaslat() {
+        const input = document.getElementById('medyaInput');
+        const durum = document.getElementById('aiDurum');
+        const btn = document.getElementById('baslatBtn');
+        const cikti = document.getElementById('sonucMetin');
+
+        if (!input.files.length) return alert("Lütfen bir ses veya video dosyası seçin.");
+        if (!window.loadWhisper) return alert("AI motoru henüz yükleniyor, birkaç saniye bekleyip tekrar deneyin.");
+
+        btn.disabled = true;
+
+        try {
+            if (!model) {
+                model = await window.loadWhisper((info) => {
+                    if (info.status === 'progress') {
+                        const yuzde = Math.round(info.progress || 0);
+                        durum.innerText = `AI Modeli İndiriliyor: %${yuzde} (Sadece ilk seferde indirilir)`;
+                    }
+                });
+            }
+
+            durum.innerText = "Ses yapay zeka için 16kHz formatına hazırlanıyor...";
+            const arrayBuffer = await input.files[0].arrayBuffer();
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const decodedAudio = await audioCtx.decodeAudioData(arrayBuffer);
+
+            const offlineCtx = new OfflineAudioContext(1, Math.ceil(decodedAudio.duration * 16000), 16000);
+            const source = offlineCtx.createBufferSource();
+            source.buffer = decodedAudio;
+            source.connect(offlineCtx.destination);
+            source.start();
+            const resampledBuffer = await offlineCtx.startRendering();
+            const float32Data = resampledBuffer.getChannelData(0);
+
+            durum.innerText = "Yapay zeka dinliyor ve yazıya döküyor...";
+            const output = await model(float32Data, {
+                language: 'turkish',
+                task: 'transcribe',
+                chunk_length_s: 30,
+                stride_length_s: 5
+            });
+
+            cikti.value = output.text.trim();
+            durum.innerText = "İşlem başarıyla tamamlandı!";
+        } catch (err) {
+            durum.innerText = "Hata oluştu: " + err.message;
+        } finally {
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Görsel Boyutlandırıcı - OmniStüdyo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+        nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+        .nav-top { display: flex; justify-content: space-between; align-items: center; }
+        nav a.logo { font-size: 23px; font-weight: 800; color: #2563eb; text-decoration: none; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+        .nav-links a { text-decoration: none; color: #475569; font-weight: 600; font-size: 13px; padding: 4px 8px; border-radius: 6px; }
+        .nav-links a:hover, .nav-links a.active { color: #2563eb; background: #eff6ff; }
+
+        .container { max-width: 600px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.04); }
+        h1 { margin-top: 0; font-size: 24px; }
+        p.desc { color: #64748b; font-size: 14px; margin-bottom: 24px; }
+        .drop-zone { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 28px 20px; text-align: center; background: #f8fafc; margin-bottom: 20px; cursor: pointer; }
+        .drop-zone:hover { border-color: #2563eb; background: #eff6ff; }
+        .dim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        input[type="number"] { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
+        .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 18px; }
+        button.action-btn { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        button.action-btn:hover { background: #1d4ed8; }
+        .result-box { display: none; margin-top: 20px; padding: 18px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; text-align: center; }
+        .download-link { display: inline-block; margin-top: 8px; padding: 10px 24px; background: #16a34a; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-top">
+        <a href="index.html" class="logo">OmniStüdyo</a>
+    </div>
+    <div class="nav-links">
+        <a href="arka-plan-silici.html">AI Arka Plan Sil</a>
+        <a href="ai-transkript.html">AI Transkript</a>
+        <a href="ses-ayiklayici.html">Videodan Ses Çıkar</a>
+        <a href="pdf-olusturucu.html">PDF Oluşturucu</a>
+        <a href="qr-kod.html">QR Kod Üretici</a>
+        <a href="gorsel-sikistirici.html">Görsel Sıkıştır</a>
+        <a href="gorsel-boyutlandir.html" class="active">Görsel Boyutlandır</a>
+        <a href="renk-bulucu.html">Renk Kodu Bul</a>
+        <a href="kelime-sayaci.html">Kelime Sayacı</a>
+        <a href="metin-donusturucu.html">Metin Düzenle</a>
+        <a href="metinden-sese.html">Metinden Sese</a>
+        <a href="sifre-uretici.html">Şifre Üretici</a>
+        <a href="pomodoro.html">Pomodoro Sayaç</a>
+        <a href="json-duzenleyici.html">JSON Düzenleyici</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Görsel Boyutlandırıcı</h1>
+    <p class="desc">Fotoğrafınızı istediğiniz piksel (genişlik x yükseklik) ölçülerine göre yeniden boyutlandırın.</p>
+
+    <div class="drop-zone" onclick="document.getElementById('resimInput').click()">
+        <strong>Fotoğraf Seçmek İçin Tıklayın</strong>
+        <div id="secilenBilgi" style="margin-top: 8px; font-size: 13px; font-weight: 600; color: #2563eb;"></div>
+        <input type="file" id="resimInput" accept="image/*" style="display: none;">
+    </div>
+
+    <div class="dim-grid">
+        <div>
+            <label for="genislik">Genişlik (px)</label>
+            <input type="number" id="genislik" placeholder="Örn: 1080" oninput="oranGuncelle('w')">
+        </div>
+        <div>
+            <label for="yukseklik">Yükseklik (px)</label>
+            <input type="number" id="yukseklik" placeholder="Örn: 1080" oninput="oranGuncelle('h')">
+        </div>
+    </div>
+
+    <div class="checkbox-row">
+        <input type="checkbox" id="oranKoru" checked>
+        <label for="oranKoru" style="margin:0; cursor:pointer;">En-boy oranını koru (Görüntü bozulmasını önler)</label>
+    </div>
+
+    <button class="action-btn" onclick="boyutlandir()">Yeniden Boyutlandır</button>
+
+    <div id="sonucAlani" class="result-box">
+        <div style="color: #15803d; font-weight: 700;">Boyutlandırma Tamamlandı!</div>
+        <a id="indirBtn" class="download-link" download="OmniStudyo_Boyutlu.png">Görseli İndir</a>
+    </div>
+</div>
+
+<script>
+    let aktifResim = null;
+    let oran = 1;
+
+    document.getElementById('resimInput').addEventListener('change', function() {
+        if (!this.files.length) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                aktifResim = img;
+                oran = img.width / img.height;
+                document.getElementById('genislik').value = img.width;
+                document.getElementById('yukseklik').value = img.height;
+                document.getElementById('secilenBilgi').innerText = `Orijinal Boyut: ${img.width} x ${img.height} px`;
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(this.files[0]);
+    });
+
+    function oranGuncelle(degisen) {
+        if (!aktifResim || !document.getElementById('oranKoru').checked) return;
+        const wInput = document.getElementById('genislik');
+        const hInput = document.getElementById('yukseklik');
+        if (degisen === 'w' && wInput.value) {
+            hInput.value = Math.round(wInput.value / oran);
+        } else if (degisen === 'h' && hInput.value) {
+            wInput.value = Math.round(hInput.value * oran);
+        }
+    }
+
+    function boyutlandir() {
+        if (!aktifResim) return alert("Lütfen önce bir fotoğraf seçin.");
+        const w = parseInt(document.getElementById('genislik').value);
+        const h = parseInt(document.getElementById('yukseklik').value);
+        if (!w || !h || w <= 0 || h <= 0) return alert("Geçerli genişlik ve yükseklik değerleri girin.");
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(aktifResim, 0, 0, w, h);
+
+        document.getElementById('indirBtn').href = canvas.toDataURL('image/png');
+        document.getElementById('sonucAlani').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>

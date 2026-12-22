@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ücretsiz Görsel Dönüştürücü - OmniStüdyo</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+        nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        nav a.logo { font-size: 22px; font-weight: 800; color: #2563eb; text-decoration: none; }
+        nav .links a { margin-left: 18px; text-decoration: none; color: #475569; font-weight: 600; font-size: 14px; }
+        nav .links a:hover { color: #2563eb; }
+        .container { max-width: 550px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.04); }
+        h1 { margin-top: 0; font-size: 24px; }
+        p.desc { color: #64748b; font-size: 14px; margin-bottom: 24px; }
+        .drop-zone { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 28px 20px; text-align: center; background: #f8fafc; margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
+        select, button { width: 100%; padding: 14px; border-radius: 8px; font-size: 15px; margin-bottom: 16px; box-sizing: border-box; }
+        select { border: 1px solid #cbd5e1; background: #fff; }
+        button { background: #2563eb; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        .result-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 16px; border-radius: 8px; display: none; text-align: center; margin-top: 10px; }
+        .download-link { display: inline-block; margin-top: 10px; padding: 10px 24px; background: #16a34a; color: white; text-decoration: none; border-radius: 6px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="logo">OmniStüdyo</a>
+    <div class="links">
+        <a href="gorsel-cevirici.html" style="color:#2563eb;">Görsel Çevirici</a>
+        <a href="pdf-olusturucu.html">PDF Oluşturucu</a>
+        <a href="qr-kod.html">QR Kod</a>
+        <a href="ses-ayiklayici.html">Ses Çıkar</a>
+        <a href="ai-transkript.html">AI Transkript</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Görsel Format Dönüştürücü</h1>
+    <p class="desc">Görselinizi sunucuya yüklemeden doğrudan tarayıcınızda PNG, JPG veya WEBP formatına çevirin.</p>
+
+    <div class="drop-zone">
+        <strong>Görsel Dosyası Seçin</strong>
+        <p style="font-size: 13px; color: #64748b; margin-top: 6px;">PNG, JPG, WEBP veya BMP desteklenir</p>
+        <input type="file" id="gorselInput" accept="image/*">
+    </div>
+
+    <label for="gorselFormat">Hedef Format:</label>
+    <select id="gorselFormat">
+        <option value="image/png">PNG Formatına Çevir</option>
+        <option value="image/jpeg">JPG Formatına Çevir</option>
+        <option value="image/webp">WEBP Formatına Çevir</option>
+    </select>
+
+    <button onclick="gorselDonustur()">Görseli Dönüştür</button>
+
+    <div id="gorselSonuc" class="result-box">
+        <div style="color: #16a34a; font-weight: 600;">Dönüştürme Başarılı!</div>
+        <a id="gorselIndir" class="download-link" download="OmniStudyo_Gorsel">Görseli İndir</a>
+    </div>
+</div>
+
+<script>
+    function gorselDonustur() {
+        const input = document.getElementById('gorselInput');
+        const format = document.getElementById('gorselFormat').value;
+        if (!input.files.length) return alert("Lütfen önce bir görsel seçin.");
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+
+                if (format === 'image/jpeg') {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+
+                ctx.drawImage(img, 0, 0);
+                const ext = format.split('/')[1] === 'jpeg' ? 'jpg' : format.split('/')[1];
+                const link = document.getElementById('gorselIndir');
+                link.href = canvas.toDataURL(format, 0.92);
+                link.download = `OmniStudyo_Gorsel.${ext}`;
+                document.getElementById('gorselSonuc').style.display = 'block';
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+</script>
+
+</body>
+</html>

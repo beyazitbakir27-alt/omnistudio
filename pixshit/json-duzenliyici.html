@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Düzenleyici ve Doğrulayıcı - OmniStüdyo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+        nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+        .nav-top { display: flex; justify-content: space-between; align-items: center; }
+        nav a.logo { font-size: 23px; font-weight: 800; color: #2563eb; text-decoration: none; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+        .nav-links a { text-decoration: none; color: #475569; font-weight: 600; font-size: 13px; padding: 4px 8px; border-radius: 6px; }
+        .nav-links a:hover, .nav-links a.active { color: #2563eb; background: #eff6ff; }
+
+        .container { max-width: 760px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.04); }
+        h1 { margin-top: 0; font-size: 24px; }
+        p.desc { color: #64748b; font-size: 14px; margin-bottom: 20px; }
+        textarea { width: 100%; height: 260px; padding: 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-family: monospace; font-size: 14px; resize: vertical; margin-bottom: 14px; background: #f8fafc; }
+        .status-bar { padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 16px; display: none; }
+        .status-ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .status-err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+        button { padding: 12px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-sec { background: #e2e8f0; color: #0f172a; }
+        .btn-copy { background: #16a34a; color: #fff; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-top">
+        <a href="index.html" class="logo">OmniStüdyo</a>
+    </div>
+    <div class="nav-links">
+        <a href="arka-plan-silici.html">AI Arka Plan Sil</a>
+        <a href="ai-transkript.html">AI Transkript</a>
+        <a href="ses-ayiklayici.html">Videodan Ses Çıkar</a>
+        <a href="pdf-olusturucu.html">PDF Oluşturucu</a>
+        <a href="qr-kod.html">QR Kod Üretici</a>
+        <a href="gorsel-sikistirici.html">Görsel Sıkıştır</a>
+        <a href="gorsel-boyutlandir.html">Görsel Boyutlandır</a>
+        <a href="renk-bulucu.html">Renk Kodu Bul</a>
+        <a href="kelime-sayaci.html">Kelime Sayacı</a>
+        <a href="metin-donusturucu.html">Metin Düzenle</a>
+        <a href="metinden-sese.html">Metinden Sese</a>
+        <a href="sifre-uretici.html">Şifre Üretici</a>
+        <a href="pomodoro.html">Pomodoro Sayaç</a>
+        <a href="json-duzenleyici.html" class="active">JSON Düzenleyici</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>JSON & Veri Düzenleyici</h1>
+    <p class="desc">JSON verinizi yapıştırın; biçimlendirin, sıkıştırın veya söz dizimi hatalarını kontrol edin.</p>
+
+    <textarea id="jsonInput" placeholder='{"ad": "OmniStüdyo", "aracSayisi": 14, "aktif": true}'></textarea>
+
+    <div id="durumKutusu" class="status-bar"></div>
+
+    <div class="btn-row">
+        <button class="btn-primary" onclick="jsonBicimlendir()">Okunaklı Hale Getir (Format)</button>
+        <button class="btn-sec" onclick="jsonSikistir()">Tek Satıra Sıkıştır (Minify)</button>
+        <button class="btn-copy" onclick="jsonKopyala()">Kopyala</button>
+    </div>
+</div>
+
+<script>
+    function durumGoster(mesaj, basarili) {
+        const kutu = document.getElementById('durumKutusu');
+        kutu.style.display = 'block';
+        kutu.className = 'status-bar ' + (basarili ? 'status-ok' : 'status-err');
+        kutu.innerText = mesaj;
+    }
+
+    function jsonBicimlendir() {
+        const alan = document.getElementById('jsonInput');
+        if (!alan.value.trim()) return;
+        try {
+            const parsed = JSON.parse(alan.value);
+            alan.value = JSON.stringify(parsed, null, 4);
+            durumGoster("Geçerli JSON formatı — başarıyla düzenlendi.", true);
+        } catch (err) {
+            durumGoster("JSON Hatası: " + err.message, false);
+        }
+    }
+
+    function jsonSikistir() {
+        const alan = document.getElementById('jsonInput');
+        if (!alan.value.trim()) return;
+        try {
+            const parsed = JSON.parse(alan.value);
+            alan.value = JSON.stringify(parsed);
+            durumGoster("Geçerli JSON formatı — tek satıra sıkıştırıldı.", true);
+        } catch (err) {
+            durumGoster("JSON Hatası: " + err.message, false);
+        }
+    }
+
+    function jsonKopyala() {
+        const alan = document.getElementById('jsonInput');
+        if (!alan.value) return;
+        navigator.clipboard.writeText(alan.value);
+        alert("JSON verisi kopyalandı!");
+    }
+</script>
+
+</body>
+</html>

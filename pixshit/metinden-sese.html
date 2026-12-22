@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metinden Sese (Sesli Okuma) - OmniStüdyo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+        nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+        .nav-top { display: flex; justify-content: space-between; align-items: center; }
+        nav a.logo { font-size: 23px; font-weight: 800; color: #2563eb; text-decoration: none; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+        .nav-links a { text-decoration: none; color: #475569; font-weight: 600; font-size: 13px; padding: 4px 8px; border-radius: 6px; }
+        .nav-links a:hover, .nav-links a.active { color: #2563eb; background: #eff6ff; }
+
+        .container { max-width: 650px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.04); }
+        h1 { margin-top: 0; font-size: 24px; }
+        p.desc { color: #64748b; font-size: 14px; margin-bottom: 20px; }
+        textarea { width: 100%; height: 180px; padding: 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-family: inherit; font-size: 15px; resize: vertical; margin-bottom: 16px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        select, input[type="range"] { width: 100%; margin-bottom: 16px; }
+        select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
+        .btn-group { display: flex; gap: 12px; }
+        button { flex: 1; padding: 14px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; }
+        .play-btn { background: #2563eb; color: #fff; }
+        .play-btn:hover { background: #1d4ed8; }
+        .stop-btn { background: #ef4444; color: #fff; }
+        .stop-btn:hover { background: #dc2626; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-top">
+        <a href="index.html" class="logo">OmniStüdyo</a>
+    </div>
+    <div class="nav-links">
+        <a href="arka-plan-silici.html">AI Arka Plan Sil</a>
+        <a href="ai-transkript.html">AI Transkript</a>
+        <a href="ses-ayiklayici.html">Videodan Ses Çıkar</a>
+        <a href="pdf-olusturucu.html">PDF Oluşturucu</a>
+        <a href="qr-kod.html">QR Kod Üretici</a>
+        <a href="gorsel-sikistirici.html">Görsel Sıkıştır</a>
+        <a href="gorsel-boyutlandir.html">Görsel Boyutlandır</a>
+        <a href="renk-bulucu.html">Renk Kodu Bul</a>
+        <a href="kelime-sayaci.html">Kelime Sayacı</a>
+        <a href="metin-donusturucu.html">Metin Düzenle</a>
+        <a href="metinden-sese.html" class="active">Metinden Sese</a>
+        <a href="sifre-uretici.html">Şifre Üretici</a>
+        <a href="pomodoro.html">Pomodoro Sayaç</a>
+        <a href="json-duzenleyici.html">JSON Düzenleyici</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Metinden Sese (Sesli Okuma)</h1>
+    <p class="desc">Metninizi veya ders notlarınızı yazın, tarayıcınız sizin için sesli olarak okusun.</p>
+
+    <textarea id="okumaMetni" placeholder="Sesli okunmasını istediğiniz metni buraya yazın..."></textarea>
+
+    <label for="sesSecimi">Ses Seçimi (Cihazınızdaki Yüklü Sesler):</label>
+    <select id="sesSecimi"></select>
+
+    <label for="hizAyari">Okuma Hızı: <span id="hizDeger">1.0x</span></label>
+    <input type="range" id="hizAyari" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('hizDeger').innerText = this.value + 'x'">
+
+    <div class="btn-group">
+        <button class="play-btn" onclick="sesliOku()">Sesli Oku</button>
+        <button class="stop-btn" onclick="durdur()">Durdur</button>
+    </div>
+</div>
+
+<script>
+    const sesSelect = document.getElementById('sesSecimi');
+    let sesler = [];
+
+    function sesleriYukle() {
+        sesler = window.speechSynthesis.getVoices();
+        sesSelect.innerHTML = '';
+        sesler.forEach((ses, index) => {
+            const option = document.createElement('option');
+            option.value = index;
+            option.textContent = `${ses.name} (${ses.lang})`;
+            if (ses.lang.includes('tr')) option.selected = true;
+            sesSelect.appendChild(option);
+        });
+    }
+
+    window.speechSynthesis.onvoiceschanged = sesleriYukle;
+    sesleriYukle();
+
+    function sesliOku() {
+        const metin = document.getElementById('okumaMetni').value.trim();
+        if (!metin) return alert("Lütfen okunacak bir metin girin.");
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(metin);
+        if (sesler[sesSelect.value]) {
+            utterance.voice = sesler[sesSelect.value];
+        }
+        utterance.rate = parseFloat(document.getElementById('hizAyari').value);
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function durdur() {
+        window.speechSynthesis.cancel();
+    }
+</script>
+
+</body>
+</html>

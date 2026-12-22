@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Görsel Sıkıştırıcı - OmniStüdyo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+        nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+        .nav-top { display: flex; justify-content: space-between; align-items: center; }
+        nav a.logo { font-size: 23px; font-weight: 800; color: #2563eb; text-decoration: none; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+        .nav-links a { text-decoration: none; color: #475569; font-weight: 600; font-size: 13px; padding: 4px 8px; border-radius: 6px; }
+        .nav-links a:hover, .nav-links a.active { color: #2563eb; background: #eff6ff; }
+        
+        .container { max-width: 600px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.04); }
+        h1 { margin-top: 0; font-size: 24px; }
+        p.desc { color: #64748b; font-size: 14px; margin-bottom: 24px; }
+        .drop-zone { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 30px 20px; text-align: center; background: #f8fafc; margin-bottom: 20px; cursor: pointer; }
+        .drop-zone:hover, .drop-zone.drag-over { border-color: #2563eb; background: #eff6ff; }
+        .file-btn { display: inline-block; margin-top: 10px; padding: 8px 18px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-weight: 600; }
+        .control-group { margin-bottom: 20px; }
+        label { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+        input[type="range"] { width: 100%; cursor: pointer; }
+        button.action-btn { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        button.action-btn:hover { background: #1d4ed8; }
+        .result-box { display: none; margin-top: 20px; padding: 18px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; text-align: center; }
+        .stats { font-size: 15px; font-weight: 700; color: #15803d; margin-bottom: 12px; }
+        .download-link { display: inline-block; padding: 10px 24px; background: #16a34a; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-top">
+        <a href="index.html" class="logo">OmniStüdyo</a>
+    </div>
+    <div class="nav-links">
+        <a href="arka-plan-silici.html">AI Arka Plan Sil</a>
+        <a href="ai-transkript.html">AI Transkript</a>
+        <a href="ses-ayiklayici.html">Videodan Ses Çıkar</a>
+        <a href="pdf-olusturucu.html">PDF Oluşturucu</a>
+        <a href="qr-kod.html">QR Kod Üretici</a>
+        <a href="gorsel-sikistirici.html" class="active">Görsel Sıkıştır</a>
+        <a href="gorsel-boyutlandir.html">Görsel Boyutlandır</a>
+        <a href="renk-bulucu.html">Renk Kodu Bul</a>
+        <a href="kelime-sayaci.html">Kelime Sayacı</a>
+        <a href="metin-donusturucu.html">Metin Düzenle</a>
+        <a href="metinden-sese.html">Metinden Sese</a>
+        <a href="sifre-uretici.html">Şifre Üretici</a>
+        <a href="pomodoro.html">Pomodoro Sayaç</a>
+        <a href="json-duzenleyici.html">JSON Düzenleyici</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Görsel Sıkıştırıcı (Boyut Küçültme)</h1>
+    <p class="desc">Fotoğraflarınızın görüntü kalitesini bozmadan dosya boyutunu kilobayt seviyesine düşürün.</p>
+
+    <div class="drop-zone" id="dropZone">
+        <strong>Fotoğrafı sürükleyin veya seçin</strong>
+        <div style="font-size: 12px; color: #64748b; margin-top: 4px;">JPG, PNG veya WEBP</div>
+        <span class="file-btn">Dosya Seç</span>
+        <div id="dosyaAdi" style="margin-top: 10px; font-size: 13px; font-weight: 600; color: #2563eb;"></div>
+        <input type="file" id="gorselInput" accept="image/*" style="display: none;">
+    </div>
+
+    <div class="control-group">
+        <label>
+            <span>Sıkıştırma Kalitesi:</span>
+            <span id="kaliteDeger">%70</span>
+        </label>
+        <input type="range" id="kaliteSlider" min="10" max="95" value="70" oninput="document.getElementById('kaliteDeger').innerText = '%' + this.value">
+    </div>
+
+    <button class="action-btn" onclick="gorselSikistir()">Fotoğrafı Sıkıştır</button>
+
+    <div id="sonucAlani" class="result-box">
+        <div class="stats" id="boyutBilgisi"></div>
+        <a id="indirBtn" class="download-link" download="OmniStudyo_Sikistirilmis.jpg">Sıkıştırılmış Görseli İndir</a>
+    </div>
+</div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const input = document.getElementById('gorselInput');
+    let secilenDosya = null;
+
+    dropZone.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => { if (input.files.length) dosyaSec(input.files[0]); });
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length && e.dataTransfer.files[0].type.startsWith('image/')) {
+            dosyaSec(e.dataTransfer.files[0]);
+        }
+    });
+
+    function dosyaSec(dosya) {
+        secilenDosya = dosya;
+        document.getElementById('dosyaAdi').innerText = `${dosya.name} (${(dosya.size / 1024).toFixed(1)} KB)`;
+    }
+
+    function gorselSikistir() {
+        if (!secilenDosya) return alert("Lütfen önce bir fotoğraf seçin.");
+        const kalite = document.getElementById('kaliteSlider').value / 100;
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0);
+
+                canvas.toBlob((blob) => {
+                    const eskiKB = (secilenDosya.size / 1024).toFixed(1);
+                    const yeniKB = (blob.size / 1024).toFixed(1);
+                    const oran = Math.max(0, Math.round((1 - blob.size / secilenDosya.size) * 100));
+
+                    document.getElementById('boyutBilgisi').innerText = `${eskiKB} KB → ${yeniKB} KB (%${oran} küçüldü)`;
+                    document.getElementById('indirBtn').href = URL.createObjectURL(blob);
+                    document.getElementById('sonucAlani').style.display = 'block';
+                }, 'image/jpeg', kalite);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(secilenDosya);
+    }
+</script>
+
+</body>
+</html>

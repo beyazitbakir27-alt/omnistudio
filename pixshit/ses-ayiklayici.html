@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Videodan Ses Çıkarıcı - OmniStüdyo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+        nav { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+        .nav-top { display: flex; justify-content: space-between; align-items: center; }
+        nav a.logo { font-size: 23px; font-weight: 800; color: #2563eb; text-decoration: none; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+        .nav-links a { text-decoration: none; color: #475569; font-weight: 600; font-size: 13px; padding: 4px 8px; border-radius: 6px; }
+        .nav-links a:hover, .nav-links a.active { color: #2563eb; background: #eff6ff; }
+
+        .container { max-width: 580px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.04); }
+        h1 { margin-top: 0; font-size: 24px; }
+        p.desc { color: #64748b; font-size: 14px; margin-bottom: 24px; }
+        .drop-zone { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 28px 20px; text-align: center; background: #f8fafc; margin-bottom: 20px; }
+        button { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        button:disabled { background: #94a3b8; cursor: not-allowed; }
+        .status { font-size: 13px; color: #475569; text-align: center; margin-bottom: 12px; min-height: 20px; }
+        .result-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 18px; border-radius: 8px; display: none; text-align: center; margin-top: 16px; }
+        .download-link { display: inline-block; margin-top: 12px; padding: 10px 24px; background: #16a34a; color: white; text-decoration: none; border-radius: 6px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-top">
+        <a href="index.html" class="logo">OmniStüdyo</a>
+    </div>
+    <div class="nav-links">
+        <a href="arka-plan-silici.html">AI Arka Plan Sil</a>
+        <a href="ai-transkript.html">AI Transkript</a>
+        <a href="ses-ayiklayici.html" class="active">Videodan Ses Çıkar</a>
+        <a href="pdf-olusturucu.html">PDF Oluşturucu</a>
+        <a href="qr-kod.html">QR Kod Üretici</a>
+        <a href="gorsel-sikistirici.html">Görsel Sıkıştır</a>
+        <a href="gorsel-boyutlandir.html">Görsel Boyutlandır</a>
+        <a href="renk-bulucu.html">Renk Kodu Bul</a>
+        <a href="kelime-sayaci.html">Kelime Sayacı</a>
+        <a href="metin-donusturucu.html">Metin Düzenle</a>
+        <a href="metinden-sese.html">Metinden Sese</a>
+        <a href="sifre-uretici.html">Şifre Üretici</a>
+        <a href="pomodoro.html">Pomodoro Sayaç</a>
+        <a href="json-duzenleyici.html">JSON Düzenleyici</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Videodan Ses Ayıklayıcı</h1>
+    <p class="desc">MP4 veya WEBM videonuzun sesini doğrudan tarayıcıda yüksek kaliteli WAV dosyasına dönüştürün.</p>
+
+    <div class="drop-zone">
+        <strong>Video Dosyası Seçin</strong>
+        <p style="font-size: 13px; color: #64748b; margin-top: 6px;">Dosyanız internete yüklenmez, cihazınızda işlenir</p>
+        <input type="file" id="videoInput" accept="video/mp4,video/webm,video/*">
+    </div>
+
+    <div id="durum" class="status"></div>
+    <button id="islemBtn" onclick="sesiAyikla()">Sesi Ayıkla</button>
+
+    <div id="sonucAlani" class="result-box">
+        <div style="color: #16a34a; font-weight: 600;">Ses Başarıyla Ayıklandı!</div>
+        <audio id="sesPlayer" controls style="width: 100%; margin-top: 12px;"></audio>
+        <a id="indirBtn" class="download-link" download="OmniStudyo_Ses.wav">Ses Dosyasını İndir</a>
+    </div>
+</div>
+
+<script>
+    async function sesiAyikla() {
+        const input = document.getElementById('videoInput');
+        const durum = document.getElementById('durum');
+        const btn = document.getElementById('islemBtn');
+
+        if (!input.files.length) return alert("Lütfen bir video dosyası seçin.");
+
+        btn.disabled = true;
+        durum.innerText = "Video çözümleniyor, lütfen bekleyin...";
+
+        try {
+            const arrayBuffer = await input.files[0].arrayBuffer();
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+            const wavBlob = bufferToWav(audioBuffer);
+            const url = URL.createObjectURL(wavBlob);
+
+            document.getElementById('sesPlayer').src = url;
+            document.getElementById('indirBtn').href = url;
+            document.getElementById('sonucAlani').style.display = 'block';
+            durum.innerText = "Tamamlandı!";
+        } catch (err) {
+            durum.innerText = "Hata: Tarayıcı bu video kodeğini çözemedi. Standart bir MP4 dosyası deneyin.";
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function bufferToWav(buffer) {
+        const numOfChan = buffer.numberOfChannels;
+        const length = buffer.length * numOfChan * 2 + 44;
+        const out = new ArrayBuffer(length);
+        const view = new DataView(out);
+        const channels = [];
+        let sample, offset = 0, pos = 0;
+
+        const setUint16 = (data) => { view.setUint16(pos, data, true); pos += 2; };
+        const setUint32 = (data) => { view.setUint32(pos, data, true); pos += 4; };
+
+        setUint32(0x46464952);
+        setUint32(length - 8);
+        setUint32(0x45564157);
+        setUint32(0x20746d66);
+        setUint32(16);
+        setUint16(1);
+        setUint16(numOfChan);
+        setUint32(buffer.sampleRate);
+        setUint32(buffer.sampleRate * 2 * numOfChan);
+        setUint16(numOfChan * 2);
+        setUint16(16);
+        setUint32(0x61746164);
+        setUint32(length - pos - 4);
+
+        for (let i = 0; i < buffer.numberOfChannels; i++) channels.push(buffer.getChannelData(i));
+        while (pos < length) {
+            for (let i = 0; i < numOfChan; i++) {
+                sample = Math.max(-1, Math.min(1, channels[i][offset]));
+                sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
+                view.setInt16(pos, sample, true);
+                pos += 2;
+            }
+            offset++;
+        }
+        return new Blob([out], { type: "audio/wav" });
+    }
+</script>
+
+</body>
+</html>
